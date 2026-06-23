@@ -1,4 +1,5 @@
 {
+  # TODO: 换 xarchiver
   nixosModule = { lib, user, ... }:
     with lib; {
       environment.overlay.users.${user}.arkrc = {

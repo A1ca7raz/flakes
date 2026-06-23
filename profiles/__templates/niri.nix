@@ -7,7 +7,8 @@
   modules = with self.modules; [
     desktop.greetd
     desktop.niri
-    desktop.noctalia
+    # desktop.noctalia
+    desktop.dms
     desktop.theme
     desktop.wayland
 

@@ -25,6 +25,9 @@
     system.bootloader.efi.systemd
     system.kernel.xanmod
 
+    # networking.panels.applications
+    networking.nethub
+
     # services.common.postgresql
     # services.common.redis
     # services.common.caddy

@@ -13,7 +13,7 @@
     "contentPadding": 0,
     "fontScale": 1,
     "enableExclusionZoneInset": true,
-    "backgroundOpacity": 0.93,
+    "backgroundOpacity": 0.64,
     "useSeparateOpacity": false,
     "marginVertical": 4,
     "marginHorizontal": 4,
@@ -229,7 +229,7 @@
     "iRadiusRatio": 1,
     "boxRadiusRatio": 1,
     "screenRadiusRatio": 1,
-    "animationSpeed": 0.8,
+    "animationSpeed": 1,
     "animationDisabled": false,
     "compactLockScreen": true,
     "lockScreenAnimations": true,
@@ -281,17 +281,17 @@
       ]
     },
     "reverseScroll": false,
-    "smoothScrollEnabled": true
+    "smoothScrollEnabled": false
   },
   "ui": {
-    "fontDefault": "Sans Serif",
+    "fontDefault": "Source Han Sans SC",
     "fontFixed": "monospace",
     "fontDefaultScale": 1,
     "fontFixedScale": 1,
     "tooltipsEnabled": true,
     "scrollbarAlwaysVisible": true,
-    "boxBorderEnabled": false,
-    "panelBackgroundOpacity": 0.66,
+    "boxBorderEnabled": true,
+    "panelBackgroundOpacity": 0.84,
     "translucentWidgets": true,
     "panelsAttachedToBar": true,
     "settingsPanelMode": "attached",
@@ -497,7 +497,7 @@
     "disableDesktopWidgets": true
   },
   "dock": {
-    "enabled": false,
+    "enabled": true,
     "position": "bottom",
     "displayMode": "auto_hide",
     "dockType": "attached",
@@ -525,7 +525,7 @@
     "showDockIndicator": true,
     "indicatorThickness": 3,
     "indicatorColor": "secondary",
-    "indicatorOpacity": 0.30000000000000004
+    "indicatorOpacity": 1
   },
   "network": {
     "bluetoothRssiPollingEnabled": false,
@@ -671,11 +671,11 @@
   "colorSchemes": {
     "useWallpaperColors": true,
     "predefinedScheme": "Monochrome",
-    "darkMode": true,
+    "darkMode": false,
     "schedulingMode": "location",
     "manualSunrise": "06:30",
     "manualSunset": "18:30",
-    "generationMethod": "content",
+    "generationMethod": "rainbow",
     "monitorForColors": "",
     "syncGsettings": true
   },

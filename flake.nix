@@ -53,7 +53,6 @@
           home = home-manager;
           impermanence = impermanence;
           lanzaboote = lanzaboote;
-          nix-index = nix-index-database;
           quadlet = quadlet;
           sops = sops;
 

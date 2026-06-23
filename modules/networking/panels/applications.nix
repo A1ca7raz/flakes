@@ -21,7 +21,7 @@
       Name = "dummy-srv-ext";
     };
     networkConfig = {
-      Address = "192.168.100.100/24";
+      Address = "198.18.10.1/24";
     };
   };
 

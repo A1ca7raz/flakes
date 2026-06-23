@@ -7,7 +7,7 @@
 
   fonts.fontconfig = {
     enable = true;
-    hinting.enable = false;
+    hinting.enable = true;
     hinting.style = "none";
 
     subpixel.rgba = "rgb";

@@ -34,7 +34,10 @@
       "development.virt-manager"
       "media.dmlive"
       "browsers.thunderbird"
+      "plasma"
     ])
+    programs.agents
+    programs.desktop.plasma.dolphin
 
     services.common.openssh
 
@@ -46,6 +49,5 @@
     system.security.secureboot
     system.security.gnome-keyring
     system.security.polkit
-    # system.security.kwallet
   ];
 }
