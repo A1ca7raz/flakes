@@ -6,7 +6,11 @@
   tags = [ lib.tags.desktop ];
 
   modules = with self.modules; [
-    (desktop.exclude ["plasma"])
+    desktop.fonts
+    desktop.pipewire
+    desktop.wayland
+    desktop.theme
+    desktop.misc
 
     hardware.fido
     hardware.bluetooth
@@ -15,7 +19,8 @@
 
     nix
 
-    programs.shell
+    programs.shell.fish
+    programs.shell.misc
 
     (system.boot.exclude ["console"])
     system.bootloader.efi.systemd
@@ -23,7 +28,7 @@
     system.misc
     system.network.base
     system.network.network-manager
-#     system.security.fido
+    # system.security.fido
     system.security.pki
     system.security.sudo
     system.security.oomd

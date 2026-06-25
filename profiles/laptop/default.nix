@@ -14,7 +14,9 @@
   ];
 
   modules = with self.modules; [
-    # desktop.plasma
+    desktop.niri
+    desktop.dms
+    desktop.greetd
 
     hardware.amdcpu
     hardware.amdgpu
@@ -38,6 +40,9 @@
     ])
     programs.agents
     programs.desktop.plasma.dolphin
+
+    programs.shell.atuni
+    programs.shell.starship
 
     services.common.openssh
 
