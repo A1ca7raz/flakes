@@ -1,0 +1,6 @@
+{ home, ... }:
+{
+  # programs.niri.settings = {
+
+  # };
+}
