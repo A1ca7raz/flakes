@@ -4,6 +4,8 @@
     ## Action
     "Mod+F".maximize-column = [];
     "Mod+Shift+F".maximize-window-to-edges = [];
+    "Mod+Page_Down".maximize-column = [];
+    "Mod+Page_Up".maximize-window-to-edges = [];
 
     "Mod+Q" = {
       _props.repeat = false;
@@ -12,6 +14,11 @@
 
     "Mod+V".toggle-window-floating = [];
     "Mod+Shift+V".switch-focus-between-floating-and-tiling = [];
+
+    "Mod+O" = {
+      _props.repeat = false;
+      toggle-overview = [];
+    };
 
     ## Focus
     "Mod+Up".focus-workspace-up = [];
@@ -26,6 +33,8 @@
     "Mod+J".focus-window-down = [];
     "Mod+K".focus-window-up = [];
     "Mod+L".focus-column-right = [];
+    "Mod+U".focus-workspace-down = [];
+    "Mod+I".focus-workspace-up = [];
 
     "Mod+WheelScrollDown" = {
       _props.cooldown-ms = 150;
@@ -57,6 +66,9 @@
     "Mod+Ctrl+J".move-window-down = [];
     "Mod+Ctrl+K".move-window-up = [];
     "Mod+Ctrl+L".move-column-right = [];
+
+    "Mod+Ctrl+Page_Down".move-column-to-workspace-down = [];
+    "Mod+Ctrl+Page_Up".move-column-to-workspace-up = [];
 
     "Mod+Ctrl+WheelScrollDown" = {
       _props.cooldown-ms = 150;

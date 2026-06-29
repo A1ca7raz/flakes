@@ -8,11 +8,14 @@
 
     home.packages = with pkgs; [
       brightnessctl # Screen Brightness Control
-      alacritty
     ];
   };
 
-  nixosModule = { pkgs, ... }: {
-    xdg.portal.configPackages = [ pkgs.niri-unstable ];
+  nixosModule = { pkgs, self, ... }: {
+    # imports = [ self.nixosModules.niri ];
+    programs.niri = {
+      enable = true;
+      package = pkgs.niri-unstable;
+    };
   };
 }

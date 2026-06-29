@@ -2,7 +2,7 @@
 let
   defaultWindowRule = {
     background-effect = {
-      xray = true;
+      xray = false;
       blur = true;
     };
     geometry-corner-radius = 10;  # 圆角
@@ -10,15 +10,24 @@ let
     draw-border-with-background = false;  # 禁止边框画到窗口后面
   };
 
-  floatingRule = {
-    match._props.is-floating = true;
-    background-effect.xray = false;
+  defaultLayerRule = {
+    background-effect = {
+      xray = false;
+    };
   };
 in {
   wayland.windowManager.niri.settings = {
     window-rule = [
       defaultWindowRule
-      floatingRule
+
+      {
+        match._props.app-id = "^org.keepassxc.KeePassXC$";
+        open-floating = true;
+      }
+    ];
+
+    layer-rule = [
+      defaultLayerRule
     ];
   };
 }
