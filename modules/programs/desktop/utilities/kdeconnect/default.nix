@@ -7,14 +7,8 @@
   };
 
   homeModule = { pkgs, ... }: {
-    # services.kdeconnect = {
-    #   enable = true;
-    #   # package = pkgs.valent;
-    # };
-    home.packages = [
-      pkgs.valent
-    ];
-    # TODO: autostart
-    # systemd.service.
+    services.kdeconnect = {
+      enable = true;
+    };
   };
 }
