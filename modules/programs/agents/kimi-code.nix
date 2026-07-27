@@ -7,7 +7,7 @@
 
   homeModule = { pkgs, ... }: {
     home.packages = [
-      pkgs.kimi-code-unstable
+      pkgs.kimi-code
     ];
   };
 }

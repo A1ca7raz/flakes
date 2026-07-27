@@ -1,7 +1,0 @@
-{
-  nixosModule = { ... }: {};
-
-  homeModule = { ... }: {
-
-  };
-}
