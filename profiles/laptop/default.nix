@@ -21,7 +21,6 @@
     hardware.amdcpu
     hardware.amdgpu
     hardware.touchpad
-    # hardware.deep_sleep
     hardware.nvme
     hardware.printing
     hardware.tpm
@@ -37,11 +36,12 @@
       "media.dmlive"
       "browsers.thunderbird"
       "plasma"
+      "terminal"
     ])
     programs.agents
-    programs.desktop.plasma.dolphin
+    programs.desktop.terminal.alacritty
 
-    programs.shell.atuni
+    programs.shell.atuin
     programs.shell.starship
 
     services.common.openssh
