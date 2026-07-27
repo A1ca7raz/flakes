@@ -1,8 +1,11 @@
 {
-  nixosModule = { lib, user, ... }:
-    with lib; mkPersistDirsModule user [
+  nixosModule = { lib, user, ... }: {
+    environment.persistence = with lib; mkPersistDirsTree user [
       (c "rclone")
-  ];
+    ];
+
+    programs.fuse.enable = true;
+  };
 
   homeModule = { pkgs, ... }:
     let
