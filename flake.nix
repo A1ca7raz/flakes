@@ -53,6 +53,7 @@
           home = home-manager;
           impermanence = impermanence;
           lanzaboote = lanzaboote;
+          niri = niri;
           quadlet = quadlet;
           sops = sops;
 
