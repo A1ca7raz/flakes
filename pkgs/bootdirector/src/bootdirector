@@ -1,0 +1,485 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version=0.7.0
+
+readonly placeholder_target_server=__BOOTDIRECTOR_TARGET_SERVER_IPV4_PORT__
+readonly placeholder_target_path=/__BOOTDIRECTOR_TARGET_ENV_PATH__
+readonly placeholder_state_esp_uuid=__BOOTDIRECTOR_STATE_ESP_UUID__
+readonly placeholder_state_path=/__BOOTDIRECTOR_STATE_ENV_PATH__
+readonly placeholder_fallback_entry=__BOOTDIRECTOR_FALLBACK_ENTRY_ID__
+readonly placeholder_network_mac=__BOOTDIRECTOR_NETWORK_MAC__
+
+usage() {
+  cat <<'EOF'
+Usage:
+  bootdirector template [OPTIONS]
+  bootdirector build [OPTIONS]
+  bootdirector --version
+
+Commands:
+  template  Generate selector template configuration.
+  build     Validate and package completed configuration as x86_64 EFI.
+
+Run "bootdirector COMMAND --help" for command-specific options.
+EOF
+}
+
+template_usage() {
+  cat <<'EOF'
+Usage: bootdirector template [OPTIONS]
+
+Options:
+  --target-url URL          Static HTTP environment file URL.
+  --state-esp-uuid UUID     ESP FAT filesystem UUID for local state.
+  --state-path PATH         Local state.env path within that ESP.
+  --fallback-entry ENTRY_ID Entry used when no saved target is available.
+  --network-mac MAC         Physical NIC selected for DHCP and HTTP.
+  --output FILE             Output path (default: ./bootdirector.cfg).
+  --force                   Replace an existing output file.
+  -h, --help                Show this help.
+
+Missing configuration options are emitted as __BOOTDIRECTOR_*__ placeholders.
+EOF
+}
+
+build_usage() {
+  cat <<'EOF'
+Usage: bootdirector build \
+  --config FILE \
+  --output FILE [--force]
+EOF
+}
+
+die() {
+  echo "bootdirector: error: $*" >&2
+  exit 2
+}
+
+require_value() {
+  local option=$1
+  local value=${2-}
+  [[ -n $value ]] || die "$option requires a value"
+}
+
+validate_esp_uuid() {
+  local value=$1
+  if [[ ! $value =~ ^[A-Fa-f0-9][A-Fa-f0-9-]{3,63}$ ]]; then
+    die "invalid --state-esp-uuid"
+  fi
+}
+
+validate_state_path() {
+  local value=$1
+  if [[ ! $value =~ ^/EFI/[A-Za-z0-9._/-]{1,240}\.env$ ]] ||
+     [[ $value == *//* || $value == */../* ]]; then
+    die "invalid --state-path"
+  fi
+}
+
+validate_entry_id() {
+  local value=$1
+  if [[ ! $value =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+    die "--fallback-entry must be a stable GRUB menuentry id"
+  fi
+}
+
+validate_network_mac() {
+  local value=$1
+  if [[ ! $value =~ ^[A-Fa-f0-9]{2}(:[A-Fa-f0-9]{2}){5}$ ]]; then
+    die "--network-mac must be six colon-separated hexadecimal octets"
+  fi
+}
+
+parse_target_url() {
+  local target_url=$1
+  [[ $target_url == http://* ]] || die "--target-url must use HTTP"
+
+  local target_location=${target_url#http://}
+  [[ $target_location == */* ]] || die "--target-url must include a file path"
+
+  target_server=${target_location%%/*}
+  target_path=/${target_location#*/}
+  local server_host=${target_server%:*}
+  local server_port=${target_server##*:}
+  if [[ ! $server_host =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] ||
+     [[ ! $server_port =~ ^[0-9]{1,5}$ ]]; then
+    die "--target-url must use IPv4:PORT"
+  fi
+
+  local octet1 octet2 octet3 octet4
+  IFS=. read -r octet1 octet2 octet3 octet4 <<<"$server_host"
+  octet1=$((10#$octet1))
+  octet2=$((10#$octet2))
+  octet3=$((10#$octet3))
+  octet4=$((10#$octet4))
+  local server_port_number=$((10#$server_port))
+  if (( octet1 > 255 || octet2 > 255 || octet3 > 255 || octet4 > 255 ||
+        server_port_number < 1 || server_port_number > 65535 )); then
+    die "invalid IPv4 address or port in --target-url"
+  fi
+
+  if [[ ! $target_path =~ ^/[A-Za-z0-9._~/-]{1,240}$ ]] ||
+     [[ $target_path == *//* || $target_path == */../* || $target_path == */.. ||
+        $target_path == *'/./'* || $target_path == */. ]]; then
+    die "invalid static file path in --target-url"
+  fi
+}
+
+check_output_target() {
+  local output=$1
+  local force=$2
+  if [[ -e $output && $force != true ]]; then
+    die "$output already exists; pass --force to replace it"
+  fi
+  mkdir -p "$(dirname "$output")"
+}
+
+generate_template() {
+  local target_url=
+  local state_esp_uuid=
+  local state_path=
+  local fallback_entry=
+  local network_mac=
+  local output=./bootdirector.cfg
+  local force=false
+  local target_server=$placeholder_target_server
+  local target_path=$placeholder_target_path
+
+  while (( $# > 0 )); do
+    case "$1" in
+      --target-url)
+        require_value "$1" "${2-}"
+        target_url=$2
+        shift 2
+        ;;
+      --state-esp-uuid)
+        require_value "$1" "${2-}"
+        state_esp_uuid=$2
+        shift 2
+        ;;
+      --state-path)
+        require_value "$1" "${2-}"
+        state_path=$2
+        shift 2
+        ;;
+      --fallback-entry)
+        require_value "$1" "${2-}"
+        fallback_entry=$2
+        shift 2
+        ;;
+      --network-mac)
+        require_value "$1" "${2-}"
+        network_mac=$2
+        shift 2
+        ;;
+      --output)
+        require_value "$1" "${2-}"
+        output=$2
+        shift 2
+        ;;
+      --force)
+        force=true
+        shift
+        ;;
+      -h|--help)
+        template_usage
+        exit 0
+        ;;
+      *)
+        die "unknown template argument: $1"
+        ;;
+    esac
+  done
+
+  if [[ -n $target_url ]]; then
+    parse_target_url "$target_url"
+  fi
+  if [[ -n $state_esp_uuid ]]; then
+    validate_esp_uuid "$state_esp_uuid"
+  else
+    state_esp_uuid=$placeholder_state_esp_uuid
+  fi
+  if [[ -n $state_path ]]; then
+    validate_state_path "$state_path"
+  else
+    state_path=$placeholder_state_path
+  fi
+  if [[ -n $fallback_entry ]]; then
+    validate_entry_id "$fallback_entry"
+  else
+    fallback_entry=$placeholder_fallback_entry
+  fi
+  if [[ -n $network_mac ]]; then
+    validate_network_mac "$network_mac"
+    network_mac=${network_mac,,}
+  else
+    network_mac=$placeholder_network_mac
+  fi
+  check_output_target "$output" "$force"
+
+  local temporary_directory
+  temporary_directory=$(mktemp -d)
+  local temporary_config="$temporary_directory/bootdirector.cfg"
+
+  cat >"$temporary_config" <<EOF
+# BootDirector selector configuration
+
+# Always boot automatically. Network failures preserve the local saved entry.
+set timeout=0
+set timeout_style=hidden
+set saved_entry=$fallback_entry
+set fallback=$fallback_entry
+set bootdirector_state_root=
+set bootdirector_error_code=0
+set bootdirector_error_stage=initializing
+
+# Copy the exact MAC address reported by \`net_ls_cards\` here.
+# The efinetN number can change when UEFI enumerates multiple network cards.
+set bootdirector_network_mac=$network_mac
+set bootdirector_netcard=
+
+# Persist the current selector result in the existing 1024-byte state.env.
+# Error codes: 0=ready, 1=state-search, 2=state-load, 4=remote-load,
+# 5=nic-select, 6=diagnostic-save, 7=entry-save.
+function recorddiagnostic {
+  set bootdirector_error_code=\$1
+  set bootdirector_error_stage=\$2
+  echo "[-][BootDirector] diagnostic: code=\$bootdirector_error_code stage=\$bootdirector_error_stage"
+
+  if [ -n "\$bootdirector_state_root" ]; then
+    if save_env -f "(\$bootdirector_state_root)$state_path" bootdirector_error_code bootdirector_error_stage; then
+      echo "[*][BootDirector] diagnostic persisted"
+    else
+      set bootdirector_error_code=6
+      set bootdirector_error_stage=diagnostic-save
+      echo "[!][BootDirector] diagnostic: code=6 stage=diagnostic-save (not persisted)"
+    fi
+  else
+    echo "[!][BootDirector] diagnostic not persisted: state ESP unavailable"
+  fi
+}
+
+echo "[.][BootDirector] selector started"
+echo "[.][BootDirector] built-in fallback: \$saved_entry"
+
+# Load the last locally attempted entry. Failure preserves the built-in fallback.
+echo "[.][BootDirector] locating local state ESP $state_esp_uuid"
+if search --no-floppy --fs-uuid --set=bootdirector_state_root $state_esp_uuid; then
+  echo "[-][BootDirector] state ESP found: (\$bootdirector_state_root)"
+  if load_env -s -f "(\$bootdirector_state_root)$state_path" saved_entry; then
+    echo "[*][BootDirector] local saved entry: \$saved_entry"
+  else
+    echo "[!][BootDirector] local state unavailable; keeping fallback: \$saved_entry"
+    recorddiagnostic 2 state-load
+  fi
+else
+  echo "[!][BootDirector] state ESP not found; keeping fallback: \$saved_entry"
+  recorddiagnostic 1 state-search
+fi
+
+# Resolve the configured physical NIC by MAC instead of relying on an efinetN
+# number remaining stable across firmware and hardware changes. GRUB exposes a
+# card's net_efinetN_dhcp_mac variable only after DHCP creates that interface,
+# so probe each possible card and verify its MAC after DHCP succeeds.
+echo "[.][BootDirector] locating network card with MAC \$bootdirector_network_mac"
+
+if [ -n "\$bootdirector_network_mac" ]; then
+  echo "[.][BootDirector] probing efinet0"
+  if net_bootp efinet0; then
+    echo "[-][BootDirector] efinet0 MAC: \$net_efinet0_dhcp_mac"
+    if [ "\$net_efinet0_dhcp_mac" = "\$bootdirector_network_mac" ]; then
+      set bootdirector_netcard=efinet0
+    else
+      echo "[-][BootDirector] efinet0 MAC mismatch; removing DHCP state"
+      net_del_route efinet0:dhcp:default
+      net_del_route efinet0:dhcp:local
+      net_del_addr efinet0:dhcp
+    fi
+  else
+    echo "[!][BootDirector] DHCP failed on efinet0"
+  fi
+
+  if [ -z "\$bootdirector_netcard" ]; then
+    echo "[.][BootDirector] probing efinet1"
+    if net_bootp efinet1; then
+      echo "[-][BootDirector] efinet1 MAC: \$net_efinet1_dhcp_mac"
+      if [ "\$net_efinet1_dhcp_mac" = "\$bootdirector_network_mac" ]; then
+        set bootdirector_netcard=efinet1
+      else
+        echo "[-][BootDirector] efinet1 MAC mismatch; removing DHCP state"
+        net_del_route efinet1:dhcp:default
+        net_del_route efinet1:dhcp:local
+        net_del_addr efinet1:dhcp
+      fi
+    else
+      echo "[!][BootDirector] DHCP failed on efinet1"
+    fi
+  fi
+
+  if [ -z "\$bootdirector_netcard" ]; then
+    echo "[.][BootDirector] probing efinet2"
+    if net_bootp efinet2; then
+      echo "[-][BootDirector] efinet2 MAC: \$net_efinet2_dhcp_mac"
+      if [ "\$net_efinet2_dhcp_mac" = "\$bootdirector_network_mac" ]; then
+        set bootdirector_netcard=efinet2
+      else
+        echo "[-][BootDirector] efinet2 MAC mismatch; removing DHCP state"
+        net_del_route efinet2:dhcp:default
+        net_del_route efinet2:dhcp:local
+        net_del_addr efinet2:dhcp
+      fi
+    else
+      echo "[!][BootDirector] DHCP failed on efinet2"
+    fi
+  fi
+fi
+
+# A network failure leaves saved_entry unchanged, records the failure and then
+# immediately boots that local entry.
+if [ -n "\$bootdirector_netcard" ]; then
+  echo "[*][BootDirector] selected network card: \$bootdirector_netcard"
+  set net_default_interface=\$bootdirector_netcard:dhcp
+  echo "[-][BootDirector] active network addresses:"
+  net_ls_addr
+  echo "[-][BootDirector] active network routes:"
+  net_ls_routes
+  echo "[.][BootDirector] fetching http://$target_server$target_path"
+  if load_env -s -f "(http,$target_server)$target_path" saved_entry; then
+    echo "[*][BootDirector] remote entry loaded: \$saved_entry"
+    recorddiagnostic 0 ready
+  else
+    echo "[!][BootDirector] HTTP/load_env failed"
+    recorddiagnostic 4 remote-load
+    echo "[.][BootDirector] booting local entry: \$saved_entry"
+  fi
+else
+  echo "[!][BootDirector] configured network MAC was not found"
+  recorddiagnostic 5 nic-select
+  echo "[.][BootDirector] booting local entry: \$saved_entry"
+fi
+
+set default=\$saved_entry
+echo "[-][BootDirector] default entry: \$default"
+
+function savedefault {
+  set saved_entry=\$chosen
+  echo "[.][BootDirector] selected entry: \$saved_entry"
+  set bootdirector_state_root=
+  if search --no-floppy --fs-uuid --set=bootdirector_state_root $state_esp_uuid; then
+    if save_env -f "(\$bootdirector_state_root)$state_path" saved_entry; then
+      echo "[*][BootDirector] saved local entry: \$saved_entry"
+    else
+      set bootdirector_error_code=7
+      set bootdirector_error_stage=entry-save
+      echo "[!][BootDirector] diagnostic: code=7 stage=entry-save (not persisted)"
+    fi
+  else
+    set bootdirector_error_code=1
+    set bootdirector_error_stage=state-search
+    echo "[!][BootDirector] diagnostic: code=1 stage=state-search (not persisted)"
+  fi
+}
+
+### BEGIN LOCAL MENU ENTRIES #################################################
+# Copy complete menuentry blocks here.
+# Every remotely selectable menuentry must have a stable --id, for example:
+#
+# menuentry 'Windows' --id windows {
+#   savedefault
+#   ... commands ...
+# }
+### END LOCAL MENU ENTRIES ###################################################
+EOF
+
+  mv -f -- "$temporary_config" "$output"
+  rm -rf -- "$temporary_directory"
+  echo "Created template $output"
+}
+
+build_efi() {
+  local config=
+  local output=
+  local force=false
+
+  while (( $# > 0 )); do
+    case "$1" in
+      --config)
+        require_value "$1" "${2-}"
+        config=$2
+        shift 2
+        ;;
+      --output)
+        require_value "$1" "${2-}"
+        output=$2
+        shift 2
+        ;;
+      --force)
+        force=true
+        shift
+        ;;
+      -h|--help)
+        build_usage
+        exit 0
+        ;;
+      *)
+        die "unknown build argument: $1"
+        ;;
+    esac
+  done
+
+  [[ -n $config ]] || die "--config is required"
+  [[ -f $config ]] || die "configuration does not exist: $config"
+  [[ -n $output ]] || die "--output is required"
+
+  local config_contents
+  config_contents=$(<"$config")
+  local placeholder
+  for placeholder in \
+    "$placeholder_target_server" \
+    "$placeholder_target_path" \
+    "$placeholder_state_esp_uuid" \
+    "$placeholder_state_path" \
+    "$placeholder_fallback_entry" \
+    "$placeholder_network_mac"; do
+    if [[ $config_contents == *"$placeholder"* ]]; then
+      die "configuration contains unresolved placeholder: $placeholder"
+    fi
+  done
+
+  check_output_target "$output" "$force"
+
+  grub-script-check "$config"
+  grub-mkstandalone \
+    --format=x86_64-efi \
+    --output="$output" \
+    --locales="" \
+    --fonts="unicode" \
+    --themes="" \
+    --modules="boot chain echo efinet fat http loadenv net normal part_gpt search search_fs_uuid test true" \
+    --disable-shim-lock \
+    "boot/grub/grub.cfg=$config"
+
+  echo "Created EFI image $output"
+}
+
+command=${1-}
+case "$command" in
+  template)
+    shift
+    generate_template "$@"
+    ;;
+  build)
+    shift
+    build_efi "$@"
+    ;;
+  --version)
+    echo "bootdirector $version"
+    ;;
+  -h|--help|"")
+    usage
+    ;;
+  *)
+    die "unknown command: $command"
+    ;;
+esac
