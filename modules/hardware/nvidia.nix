@@ -5,7 +5,7 @@
     enable32Bit = true;
   };
 
-#   hardware.nvidia.enabled = true;
+  hardware.nvidia.enabled = true;
   hardware.nvidia.open = true;
 
   environment.systemPackages = [
