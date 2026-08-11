@@ -8,6 +8,7 @@
 
     home.packages = with pkgs; [
       brightnessctl # Screen Brightness Control
+      wev
     ];
   };
 
