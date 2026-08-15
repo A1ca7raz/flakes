@@ -85,7 +85,7 @@ in {
       extraArgs = [ "-f" ];
       subvolumes.DATA_HS = {
         mountOptions = dataPartitionMountOptions;
-        mountpoint = "/mnt/media_hs";
+        mountpoint = "/mnt/media_xhigh";
       };
     };
   };
