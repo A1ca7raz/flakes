@@ -14,10 +14,13 @@ in {
     LegalNotice.Accepted = true;
 
     BitTorrent = {
+      "MergeTrackersEnabled" = true;
+      "Session\\AddExtensionToIncompleteFiles" = false;
+      "Session\\AddTorrentStopped" = false;
       "Session\\DefaultSavePath" = saveDir;
       "Session\\DisableAutoTMMByDefault" = false;
       "Session\\ExcludedFileNames" = "";
-      "Session\\FinishedTorrentExportDirectory" = "${torrentDir}/.completed";
+      "Session\\FinishedTorrentExportDirectory" = "${torrentDir}/complete";
       "Session\\GlobalMaxRatio" = 15;
       "Session\\IgnoreLimitsOnLAN" = true;
       "Session\\Interface" = iface;
@@ -39,13 +42,17 @@ in {
       "WebUI\\AuthSubnetWhitelistEnabled" = true;
       "WebUI\\LocalHostAuth" = false;
       "WebUI\\Port" = 8082;
+      "WebUI\\ReverseProxySupportEnabled" = true;
     };
   };
 
   systemd.tmpfiles.settings.torrent-downloading = {
-    "${saveDir}".d = {
-      mode = "0775";
-      inherit user group;
+    "${saveDir}" = {
+      d = {
+        mode = "0775";
+        inherit user group;
+      };
+      h.argument = "+C";  # Btrfs NoCOW
     };
     "${torrentDir}".d = {
       mode = "0775";

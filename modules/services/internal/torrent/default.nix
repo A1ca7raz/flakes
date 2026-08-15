@@ -2,7 +2,6 @@
 {
   imports = [
     ./config.nix
-    ./flood.nix
   ];
 
   systemd.services.qbittorrent = {
@@ -31,7 +30,6 @@
         "--profile=/var/lib/qbittorrent"
         "--relative-fastresume"
         "--confirm-legal-notice"
-        "--webui-port=8082"
       ];
 
       StateDirectory = "qbittorrent";

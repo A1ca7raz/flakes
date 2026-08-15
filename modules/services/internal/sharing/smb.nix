@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 {
   services.samba = {
     enable = true;
@@ -7,13 +7,13 @@
       global = {
         "use sendfile" = "yes";
       };
-    };
 
-    settings.media = {
-      browseable = "yes";
-      path = "/mnt/media";
-      "guest ok" = "yes";
-      writable = "yes";
+      media = {
+        browseable = "yes";
+        path = "/mnt/media";
+        "guest ok" = "yes";
+        writable = "yes";
+      };
     };
   };
 
