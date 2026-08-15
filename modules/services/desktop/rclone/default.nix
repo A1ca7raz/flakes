@@ -3,8 +3,6 @@
     environment.persistence = with lib; mkPersistDirsTree user [
       (c "rclone")
     ];
-
-    programs.fuse.enable = true;
   };
 
   homeModule = { pkgs, ... }:
