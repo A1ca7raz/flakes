@@ -16,6 +16,7 @@
     jq
     whois
     wireguard-tools
+    ripgrep
   ];
 
   programs = {
