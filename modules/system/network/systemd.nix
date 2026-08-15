@@ -13,7 +13,7 @@ in {
     DHCP = "yes";
     matchConfig.Name = lib.mkDefault "eth0";
     networkConfig =
-      optionalAttrs config.utils.netns.enable { IPv4Forwarding = "yes"; } //
+      optionalAttrs config.utils.vnet.enable { IPv4Forwarding = "yes"; } //
       optionalAttrs (tags ? server) { IPv6PrivacyExtensions = "no"; };
     ipv6AcceptRAConfig.Token = "eui64";
   };
