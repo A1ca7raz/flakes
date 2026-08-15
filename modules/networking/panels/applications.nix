@@ -1,36 +1,17 @@
-{ ... }:
-{
-  systemd.network.netdevs.dummy_srv_external = {
-    netdevConfig = {
-      Kind = "dummy";
-      Name = "dummy-srv-ext";
-      Description = "Dummy interface for network panel of external services";
-    };
+{ variables, config, lib, ... }:
+let
+  removeSuffix = map (cidr: builtins.elemAt (builtins.split "/" cidr) 0);
+in {
+  utils.vnet.gateways = {
+    local.addresses = variables.vnet.homelab;
+    global.addresses = variables.vnet.global;
   };
 
-  systemd.network.netdevs.dummy_srv_internal = {
-    netdevConfig = {
-      Kind = "dummy";
-      Name = "dummy-srv-int";
-      Description = "Dummy interface for network panel of internal services";
-    };
+  services.resolved = lib.mkIf config.services.resolved.enable {
+    settings.Resolve.DNSStubListenerExtra = [
+      (removeSuffix variables.vnet.homelab)
+      (removeSuffix variables.vnet.global)
+    ];
   };
-
-  systemd.network.networks.dummy_srv_external = {
-    matchConfig = {
-      Name = "dummy-srv-ext";
-    };
-    networkConfig = {
-      Address = "198.18.10.1/24";
-    };
-  };
-
-  systemd.network.networks.dummy_srv_internal = {
-    matchConfig = {
-      Name = "dummy-srv-int";
-    };
-    networkConfig = {
-      Address = "192.168.100.101/24";
-    };
-  };
+  # TODO: 屏蔽外部访问
 }
