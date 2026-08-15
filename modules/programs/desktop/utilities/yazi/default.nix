@@ -27,6 +27,24 @@ in mkMerge [
       mediainfo = {
         package = mediainfo;
       };
+      gvfs = {
+        package = gvfs;
+        setup = true;
+        settings = {
+          save_path = ".cache/yazi/gvfs.private";
+          save_path_automounts = ".cache/yazi/gvfs_automounts.private";
+        };
+      };
+    };
+
+    keymap = {
+      mgr.prepend_keymap = [
+        { on = [ "M" "m" ]; run = "plugin gvfs -- select-then-mount --jump"; desc = "Select device then mount"; }
+        { on = [ "M" "u" ]; run = "plugin gvfs -- select-then-unmount"; desc = "Select device then unmount"; }
+        { on = [ "M" "a" ]; run = "plugin gvfs -- add-mount"; desc = "Add a GVFS mount URI"; }
+        { on = [ "M" "e" ]; run = "plugin gvfs -- edit-mount"; desc = "Edit a GVFS mount URI"; }
+        { on = [ "M" "r" ]; run = "plugin gvfs -- remove-mount"; desc = "Remove a GVFS mount URI"; }
+      ];
     };
   };
 }
