@@ -8,7 +8,12 @@ let
   mediaDir = "/mnt/media";
   saveDir = "${mediaDir}/Download";
   torrentDir = "${mediaDir}/Torrents";
-in {
+  addressIP = address: builtins.head (lib.splitString "/" address);
+  webUIInterface = config.utils.vnet.services.qbittorrent.interfaces.caddy;
+  webUIAddress = addressIP (builtins.head webUIInterface.addresses);
+  proxyAddress = addressIP config.utils.vnet.services.${webUIInterface.peer.service}.endpoint;
+in
+{
   utils.kconfig.qbittorrent.content = {
     Core.AutoDeleteAddedTorrentFile = "IfAdded";
     LegalNotice.Accepted = true;
@@ -37,8 +42,8 @@ in {
     Preferences = {
       "General\\Locale" = "zh_CN";
       "MailNotification\\req_auth" = true;
-      "WebUI\\Address" = "192.168.100.254";
-      "WebUI\\AuthSubnetWhitelist" = "192.168.0.0/16";
+      "WebUI\\Address" = webUIAddress;
+      "WebUI\\AuthSubnetWhitelist" = "${proxyAddress}/32";
       "WebUI\\AuthSubnetWhitelistEnabled" = true;
       "WebUI\\LocalHostAuth" = false;
       "WebUI\\Port" = 8082;
@@ -52,7 +57,7 @@ in {
         mode = "0775";
         inherit user group;
       };
-      h.argument = "+C";  # Btrfs NoCOW
+      h.argument = "+C"; # Btrfs NoCOW
     };
     "${torrentDir}".d = {
       mode = "0775";

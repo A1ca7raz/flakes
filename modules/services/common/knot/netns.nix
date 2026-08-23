@@ -8,7 +8,6 @@ in {
     interfaces.anycast = {
       gateway = "global";
       addresses = cidr;
-      defaultRoute = true;
     };
   };
 

@@ -1,7 +1,7 @@
 { lib, config, variables, ... }:
 let
   inherit (lib)
-    optionalAttrs
+    optional
     optionalString
     mkForce
   ;
@@ -11,32 +11,25 @@ let
     cidr
   ;
 
-  cfg = config.utils.netns.enable;
+  cfg = config.utils.vnet.enable;
 
   localIPs = [ "127.0.0.1" "::1" ];
 
-  remoteIPs = [ ip ];
-in {
-  utils.netns.veth.psql = {
-    bridge = "global";
-    netns = "psql";
-    ipAddrs = cidr;
-  };
-
-  systemd.services.postgresql = optionalAttrs cfg {
-    after = [ "netns-veth-psql.service" ];
-    bindsTo = [ "netns-veth-psql.service" ];
-    unitConfig.JoinsNamespaceOf = [ "netns@psql.service" ];
-    # Alternatively: serviceConfig.NetworkNamespacePath = "/var/run/netns/${netns}";
-    serviceConfig.BindReadOnlyPaths = [ "/etc/netns/psql/resolv.conf:/etc/resolv.conf" ];
-    serviceConfig.PrivateNetwork = true;
+  remoteIPs = optional cfg ip;
+in
+{
+  utils.vnet.services.postgresql = {
+    interfaces.global = {
+      gateway = "global";
+      addresses = cidr;
+    };
   };
 
   services.postgresql = {
     settings.listen_addresses = mkForce (
       builtins.concatStringsSep
-      ", "
-      (localIPs ++ remoteIPs)
+        ", "
+        (localIPs ++ remoteIPs)
     );
 
     # Allow access from private wired network
