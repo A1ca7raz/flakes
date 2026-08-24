@@ -1,4 +1,4 @@
-{ self, lib, templates, variables, ... }:
+{ self, lib, templates, ... }:
 {
   imports = [ templates.vps ];
 
@@ -21,27 +21,26 @@
 
     nix.mirrors
 
-    # system.network.netns
+    system.network.netns
     system.bootloader.efi.systemd
-    system.kernel.xanmod
+    system.kernel.mainline
 
-    # networking.panels.applications
-    networking.nethub
+    networking.panels.applications
 
-    # services.common.postgresql
-    # services.common.redis
-    # services.common.caddy
-    # services.common.knot
+    services.common.postgresql
+    services.common.redis
+    services.common.caddy
+    services.common.knot
 
     services.internal.heddns
     # services.internal.immich
     # services.internal.jellyfin
-    # services.internal.torrent
-    # services.internal.sharing
+    services.internal.torrent
+    services.internal.sharing
     # services.internal.moviepilot
     # services.internal.home-assistant
 
-    # services.ai.sillytavern
+    services.ai.sillytavern
 
     # services.external.step-ca
 
@@ -77,14 +76,26 @@
     }
 
     {
-      # utils.netns.bridge = {
-      #   homelab.ipAddrs = variables.vnet.homelab;
-      #   global.ipAddrs = variables.vnet.global;
-      # };
-
-      services.immich.machine-learning.enable = false;  # Broken
+      services.nfs.server.hostName = "192.168.10.100";
+      services.samba.settings.global.interfaces = "lo eth1";
+      services.immich.machine-learning.enable = false; # Broken
 
       systemd.network.networks.default.matchConfig.Name = "eth1"; # use external nic
+
+      utils.vnet = {
+        prefixDelegations.wan.network = "default";
+
+        egress = {
+          enable = true;
+          uplink = "eth1";
+          ipv4 = {
+            pool = "169.254.200.0/24";
+            masquerade = true;
+          };
+          ipv6.prefixDelegation = "wan";
+          monitoring.enable = true;
+        };
+      };
     }
   ];
 }

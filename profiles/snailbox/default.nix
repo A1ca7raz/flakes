@@ -1,4 +1,4 @@
-{ self, lib, templates, variables, ... }:
+{ self, lib, templates, ... }:
 {
   imports = [ templates.vps ];
 
@@ -15,6 +15,8 @@
     system.network.netns
     system.bootloader.efi.grub.removable
     system.kernel.xanmod
+
+    networking.panels.applications
 
     services.common.postgresql
     services.common.redis
@@ -65,11 +67,6 @@
     }
 
     {
-      utils.netns.bridge = {
-        homelab.ipAddrs = variables.vnet.homelab;
-        global.ipAddrs = variables.vnet.global;
-      };
-
       # Disable AI for J1900
       services.immich.machine-learning.enable = false;
     }

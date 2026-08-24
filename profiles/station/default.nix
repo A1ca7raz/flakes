@@ -13,7 +13,10 @@
   ];
 
   modules = with self.modules; [
-    desktop.plasma
+    # desktop.plasma
+    desktop.niri
+    desktop.dms
+    desktop.greetd
 
     hardware.amdcpu
     hardware.nvidia
@@ -23,6 +26,7 @@
     hardware.nvme
     hardware.tpm
     hardware.xbox
+    hardware.power-management
 
     (programs.desktop.exclude [
       "entertainment.maa"
@@ -32,7 +36,14 @@
       "development.virt-manager"
       "media.dmlive"
       "browsers.thunderbird"
+      "plasma"
+      "terminal"
     ])
+    programs.agents
+    programs.desktop.terminal.alacritty
+
+    programs.shell.atuin
+    programs.shell.starship
 
     services.common.openssh
 
@@ -42,6 +53,7 @@
     system.kernel.xanmod
 #     system.security.secureboot
     system.bootloader.efi.systemd
-    # system.security.kwallet
+    system.security.gnome-keyring
+    system.security.polkit
   ];
 }
