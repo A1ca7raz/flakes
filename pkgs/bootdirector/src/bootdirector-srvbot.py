@@ -133,6 +133,13 @@ def send_magic_packets(config: Config) -> None:
             wol_socket.sendto(packet, (config.wol_broadcast, config.wol_port))
             if packet_index + 1 < WOL_PACKET_COUNT:
                 time.sleep(WOL_PACKET_INTERVAL_SECONDS)
+    LOGGER.info(
+        "Sent %d WOL magic packets: mac=%s destination=%s:%d",
+        WOL_PACKET_COUNT,
+        config.wol_mac,
+        config.wol_broadcast,
+        config.wol_port,
+    )
 
 
 class BootDirectorClient:
@@ -145,7 +152,9 @@ class BootDirectorClient:
             response = await self._http_client.get(self._config.bootdirector_api_url)
         except httpx.HTTPError as error:
             raise BootDirectorError("无法连接 BootDirector API") from error
-        return self._read_entry(response)
+        entry = self._read_entry(response)
+        LOGGER.info("BootDirector status succeeded: entry=%r", entry)
+        return entry
 
     async def set_entry(self, entry: str) -> str:
         return await self._post({"action": "set", "entry": entry})
@@ -164,7 +173,14 @@ class BootDirectorClient:
             )
         except httpx.HTTPError as error:
             raise BootDirectorError("无法连接 BootDirector API") from error
-        return self._read_entry(response)
+        entry = self._read_entry(response)
+        LOGGER.info(
+            "BootDirector action succeeded: action=%s requested_entry=%r entry=%r",
+            data["action"],
+            data.get("entry"),
+            entry,
+        )
+        return entry
 
     @staticmethod
     def _read_entry(response: httpx.Response) -> str:
@@ -205,6 +221,16 @@ async def _authorized(update: Update, context: ContextTypes.DEFAULT_TYPE) -> boo
         LOGGER.warning(
             "Ignored an unauthorized command from Telegram user %s",
             update.effective_user.id if update.effective_user else "unknown",
+        )
+    else:
+        message_text = (
+            update.effective_message.text if update.effective_message else ""
+        )
+        command = message_text.partition(" ")[0] or "unknown"
+        LOGGER.info(
+            "Accepted Telegram command: user_id=%s command=%s",
+            update.effective_user.id,
+            command,
         )
     return authorized
 
@@ -330,10 +356,12 @@ async def post_init(application: Application) -> None:
             BotCommand("help", "显示帮助"),
         ]
     )
+    LOGGER.info("Telegram command menu registered")
 
 
 async def post_shutdown(application: Application) -> None:
     await application.bot_data["http_client"].aclose()
+    LOGGER.info("BootDirector Telegram bot resources closed")
 
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -391,11 +419,23 @@ def main() -> int:
         LOGGER.error("Invalid configuration: %s", error)
         return 2
 
-    application = build_application(config)
-    application.run_polling(
-        allowed_updates=["message"],
-        drop_pending_updates=True,
+    LOGGER.info(
+        "Starting BootDirector Telegram bot: api_url=%s allowed_users=%d "
+        "wol_mac=%s wol_destination=%s:%d",
+        config.bootdirector_api_url,
+        len(config.allowed_user_ids),
+        config.wol_mac,
+        config.wol_broadcast,
+        config.wol_port,
     )
+    application = build_application(config)
+    try:
+        application.run_polling(
+            allowed_updates=["message"],
+            drop_pending_updates=True,
+        )
+    finally:
+        LOGGER.info("BootDirector Telegram bot stopped")
     return 0
 
 
