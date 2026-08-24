@@ -24,6 +24,14 @@ in {
         match._props.app-id = "^org.keepassxc.KeePassXC$";
         open-floating = true;
       }
+
+      {
+        match._props = {
+          app-id = "^org.gnome.Nautilus$";
+          title = "Open File";
+        };
+        open-floating = true;
+      }
     ];
 
     layer-rule = [
