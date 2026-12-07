@@ -6,8 +6,10 @@
   };
 
   homeModule = { pkgs, ... }: {
-    home.packages = [
-      pkgs.kimi-code
+    home.packages = with pkgs; [
+      kimi-code
+      nodejs      # For mcp server
+      paseo-desktop
     ];
   };
 }

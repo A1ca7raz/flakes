@@ -12,5 +12,10 @@
     };
 
     "Mod+Shift+Slash".show-hotkey-overlay = [];
+
+    "Mod+Alt+L" = {
+      _props.hotkey-overlay-title = "Lock Screen";
+      spawn-sh = "loginctl lock-session";
+    };
   };
 }

@@ -6,10 +6,14 @@
     ];
   };
 
-  homeModule = { ... }: {
+  homeModule = { pkgs, ... }: {
     programs.zed-editor = {
       enable = true;
       enableMcpIntegration = true;
     };
+
+    home.packages = with pkgs; [
+      shfmt
+    ];
   };
 }

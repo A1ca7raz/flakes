@@ -10,10 +10,5 @@
       _props.hotkey-overlay-title = "Open Settings (DMS)";
       spawn = [ "dms" "ipc" "call" "settings" "toggle" ];
     };
-
-    "Mod+Alt+L" = {
-      _props.hotkey-overlay-title = "Lock Screen (DMS)";
-      spawn = [ "dms" "ipc" "call" "lock" "lock" ];
-    };
   };
 }

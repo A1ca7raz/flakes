@@ -5,7 +5,7 @@ let
       xray = false;
       blur = true;
     };
-    geometry-corner-radius = 10;  # 圆角
+    geometry-corner-radius = 16;  # 圆角
     clip-to-geometry = true;  # 剪掉圆角外的窗口内容
     draw-border-with-background = false;  # 禁止边框画到窗口后面
   };

@@ -15,8 +15,9 @@
 
   modules = with self.modules; [
     desktop.niri
-    desktop.dms
+    # desktop.dms
     desktop.greetd
+    desktop.noctalia
 
     hardware.amdcpu
     hardware.amdgpu
@@ -35,7 +36,9 @@
       "development.virt-manager"
       "media.dmlive"
       "browsers.thunderbird"
+      "browsers.firefox"
       "plasma"
+      "editors.wps"
       "terminal"
     ])
     programs.agents

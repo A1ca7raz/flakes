@@ -13,7 +13,7 @@
     source-code-pro
     source-han-mono
     source-han-sans
-    source-han-serif
+    # source-han-serif
     wqy_microhei
 
     nerd-fonts.caskaydia-mono

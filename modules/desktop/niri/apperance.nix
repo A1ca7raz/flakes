@@ -1,7 +1,7 @@
 { home, ... }:
 {
   wayland.windowManager.niri.settings.layout = {
-    gaps = 8;
+    gaps = 6;
     center-focused-column = "never";
 
     preset-column-widths._children = [
