@@ -8,9 +8,14 @@
 
     hotkey-overlay.skip-at-startup = [];
 
-    environment = {
+    # environment = {
+    #   LANG = "zh_CN.UTF-8";
+    #   LC_CTYPE = "en_US.UTF-8";
+    # };
+  };
+
+  systemd.user.sessionVariables = {
       LANG = "zh_CN.UTF-8";
       LC_CTYPE = "en_US.UTF-8";
-    };
   };
 }
