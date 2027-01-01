@@ -27,20 +27,20 @@
 
     networking.panels.applications
 
-    services.common.postgresql
-    services.common.redis
-    services.common.caddy
-    services.common.knot
+    # services.common.postgresql
+    # services.common.redis
+    # services.common.caddy
+    # services.common.knot
 
-    services.internal.heddns
+    # services.internal.heddns
     # services.internal.immich
     # services.internal.jellyfin
-    services.internal.torrent
-    services.internal.sharing
+    # services.internal.torrent
+    # services.internal.sharing
     # services.internal.moviepilot
     # services.internal.home-assistant
 
-    services.ai.sillytavern
+    # services.ai.sillytavern
 
     # services.external.step-ca
 
@@ -81,6 +81,21 @@
       services.immich.machine-learning.enable = false; # Broken
 
       systemd.network.networks.default.matchConfig.Name = "eth1"; # use external nic
+
+      # Silent memory corruption observed (kernel oopses, full-system hangs).
+      # iTCO PCH watchdog: hard-reset the machine when the system wedges.
+      systemd.watchdog.runtimeTime = "30s";
+
+      # Turn RCU stalls and hard lockups into panics; panic=1 then reboots.
+      boot.kernel.sysctl = {
+        "kernel.panic_on_rcu_stall" = 1;
+        "kernel.hardlockup_panic" = 1;
+      };
+
+      # Provide a memtest86+ boot entry for RAM diagnostics.
+      boot.loader.systemd-boot.memtest86.enable = true;
+      # Show the boot menu so the memtest entry can be selected.
+      boot.loader.timeout = lib.mkForce 3;
 
       utils.vnet = {
         prefixDelegations.wan.network = "default";
