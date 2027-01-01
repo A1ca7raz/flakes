@@ -1,7 +1,9 @@
 {
   nixosModule = { user, lib, pkgs, ... }: with lib; {
     environment.persistence = mkPersistDirsTree user [
-      ".kimi-code"
+      (c "kimi-code")
+      (c "paseo")
+      (ls "paseo")
     ];
   };
 
