@@ -1,7 +1,7 @@
 {
   homeModule = { pkgs, ... }: {
     home.packages = [
-      pkgs.siyuan-unlock
+      # pkgs.siyuan-unlock
     ];
   };
 
