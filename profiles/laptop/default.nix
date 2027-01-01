@@ -53,7 +53,7 @@
       "webai"
       "sunshine"
     ])
-    system.kernel.xanmod
+    system.kernel.mainline
     system.security.secureboot
     system.security.gnome-keyring
     system.security.polkit
