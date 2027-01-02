@@ -29,6 +29,10 @@
       default_floating = true;
     }
     {
+      match.app_id = "^com[.]ayugram[.]desktop$";
+      default_floating = true;
+    }
+    {
       match.app_id = "^ueberzugpp";
       default_floating = true;
       default_focused = false;
