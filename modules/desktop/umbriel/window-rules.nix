@@ -17,7 +17,7 @@
     {
       match.app_id = "^alacritty_dropdown$";
       default_scratchpad = "terminal";
-      default_floating_size = { width = 0.8; height = 0.55; };
+      default_floating_size = { width = 0.8; height = 0.5; };
       default_position = { anchor = "top"; x = 0; y = 2; };
     }
     {
