@@ -40,12 +40,17 @@
     ])
     programs.agents
     programs.desktop.terminal.alacritty
+    programs.desktop.utilities.luciole
 
     programs.shell.atuin
     programs.shell.starship
 
     services.common.openssh
     services.desktop.mihomo
+    services.desktop.rclone
+    services.desktop.chrony
+    services.desktop.earlyoom
+
 #     (services.desktop.exclude [
 #       "webai"
 #     ])

@@ -69,6 +69,7 @@
           {
             match.app_id = "^org[.]keepassxc[.]KeePassXC$";
             default_floating = true;
+            title_bar = "on";
           }
           {
             match.app_id = "^ueberzugpp";
