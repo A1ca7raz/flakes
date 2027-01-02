@@ -2,6 +2,10 @@
 {
   programs.umbriel.settings.window_rule = [
     {
+      match.is_floating = true;
+      title_bar = "on";
+    }
+    {
       match.app_id = "^(Alacritty|alacritty_dropdown)$";
       # Alacritty uses opacity = 0, below Umbriel's default blur threshold.
       blur = true;
@@ -28,10 +32,6 @@
       match.app_id = "^ueberzugpp";
       default_floating = true;
       default_focused = false;
-    }
-    {
-      match.is_floating = true;
-      title_bar = "on";
     }
   ];
 }
