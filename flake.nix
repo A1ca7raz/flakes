@@ -56,6 +56,7 @@
           niri = niri;
           quadlet = quadlet;
           sops = sops;
+          umbriel = umbriel;
 
           nur = { ... }: {
             imports = [
