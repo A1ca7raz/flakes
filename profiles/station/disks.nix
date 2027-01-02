@@ -77,7 +77,7 @@ in {
   boot.initrd.luks.devices.crypted = {
     bypassWorkqueues = true;
     crypttabExtraOpts = [
-      "fido2-device=auto"
+      # "fido2-device=auto"
       "same-cpu-crypt"
       "submit-from-crypt-cpus"
     ];

@@ -14,14 +14,13 @@
 
   modules = with self.modules; [
     # desktop.plasma
-    desktop.niri
-    desktop.dms
-    desktop.greetd
+    desktop.umbriel
+    desktop.noctalia
 
     hardware.amdcpu
     hardware.nvidia
     hardware.cx
-    hardware.bluetooth
+    # hardware.bluetooth
     # hardware.deep_sleep
     hardware.nvme
     hardware.tpm
@@ -46,7 +45,7 @@
     programs.shell.starship
 
     services.common.openssh
-
+    services.desktop.mihomo
 #     (services.desktop.exclude [
 #       "webai"
 #     ])
