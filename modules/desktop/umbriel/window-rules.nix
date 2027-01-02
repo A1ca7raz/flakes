@@ -5,6 +5,7 @@
       match.app_id = "^(Alacritty|alacritty_dropdown)$";
       # Alacritty uses opacity = 0, below Umbriel's default blur threshold.
       blur = true;
+      blur_optimized = false;
       blur_ignore_alpha = 0.0;
       blur_client_requests = false;
       title_bar = "off";
