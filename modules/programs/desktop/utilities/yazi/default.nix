@@ -49,7 +49,7 @@ in mkMerge [
   };
 }
 
-(mkIf config.wayland.windowManager.niri.enable {
+(mkIf (config.wayland.windowManager.niri.enable or false) {
   wayland.windowManager.niri.settings.window-rule = [
     {
       match._props.app-id = "^ueberzugpp";
