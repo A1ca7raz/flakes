@@ -595,11 +595,11 @@
         "xwayland-satellite-unstable": "xwayland-satellite-unstable"
       },
       "locked": {
-        "lastModified": 1798810931,
-        "narHash": "sha256-TxtsL8z31jwZp+g1/Cm2iU2VEk2mBoqWQDtVJoYGZjU=",
+        "lastModified": 1798888918,
+        "narHash": "sha256-TO+xQxmE001qLxQUiZIU8rcWT4IslLcYpnV2kHGnqE0=",
         "owner": "A1ca7raz",
         "repo": "nurpkgs",
-        "rev": "6ee49b38a1246bd7c5ff9b2015d304e57413a605",
+        "rev": "aa18f2dd875dbbd2de5d22395b9713c87b7c3483",
         "type": "github"
       },
       "original": {
