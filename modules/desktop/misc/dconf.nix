@@ -1,4 +1,8 @@
 { user, lib, ... }:
-with lib; mkPersistDirsModule user [
-  (c "dconf")
-]
+{
+  programs.dconf.enable = true;
+
+  environment.persistence = lib.mkPersistDirsTree user [
+    (lib.c "dconf")
+  ];
+}

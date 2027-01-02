@@ -1,6 +1,10 @@
 { home, pkgs, ... }:
 {
-  home.packages = [
-    pkgs.tela-icon-theme
-  ];
+  gtk = {
+    enable = true;
+    iconTheme = {
+      name = "Tela-blue";
+      package = pkgs.tela-icon-theme;
+    };
+  };
 }
