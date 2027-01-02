@@ -15,8 +15,8 @@
       };
 
       Fonts = {
-        fixed = ''"Source Han Mono SC,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
-        general = ''"Source Han Sans SC,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
+        fixed = ''"Source Han Mono SC,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
+        general = ''"Source Han Sans SC,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"'';
       };
 
       Interface = {
