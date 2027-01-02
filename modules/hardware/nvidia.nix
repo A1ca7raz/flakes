@@ -5,16 +5,16 @@
     enable32Bit = true;
   };
 
-  hardware.nvidia.enabled = true;
-  hardware.nvidia.open = true;
+  hardware.nvidia = {
+    open = true;
+  };
 
   environment.systemPackages = [
     pkgs.nvtopPackages.nvidia
   ];
 
-  boot.blacklistedKernelModules = [
-    "nouveau"
-  ];
+  services.xserver.videoDrivers = [ "nvidia" ];
 
-  services.xserver.videoDrivers = ["nvidia"];
+  # https://wiki.nixos.org/wiki/Accelerated_Video_Playback#NVIDIA
+  environment.variables.LIBVA_DRIVER_NAME = "nvidia";
 }
